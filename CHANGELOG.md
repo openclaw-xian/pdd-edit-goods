@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.39 — 2026-11-30
+
+- 新增 `discover-goods.mjs`：只读商品列表按 goodsId 反查店铺；不点编辑、不保存；未找到 exit 3。
+
 ## 0.3.38 — 2026-11-30
 
 - `goodsIds` 只给 ID 时按账本索引自动分店；`--check` 同步解析；并发汇总补 `requested/before/after/message`；新增 `index.mjs add` 建档。

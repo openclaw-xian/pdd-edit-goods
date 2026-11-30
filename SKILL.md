@@ -209,6 +209,18 @@ md 表：规格编码 / 原库存 / 改后库存 / 原拼单价 / 改后拼单�
 
 首次指定 `ledgerRoot` 后会写入共享配置（默认 `%USERPROFILE%/.config/pdd/ledger.json`，可用 `PDD_LEDGER_CONFIG` 覆盖）。其他 skill 自动读取，不再重复询问；配置里只存目录指针，不存业务数据。
 
+## 老链接发现（只读）
+
+索引/档案里没有的老链接，先只读反查店铺：
+
+```bash
+node discover-goods.mjs --goods-id <ID>[,<ID>...] --stores-config <stores.json>
+```
+
+- 只进商品列表按 ID 搜索，不点编辑、不保存。
+- 输出 `found[]`：`shop/profile/title`。
+- 未找到 `not_found` / exit 3，不猜店铺。
+
 ## 批量与退出码
 - 同批既有 failed 又有 needs 时，退出码按 failed=5 优先。
 

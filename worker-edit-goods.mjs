@@ -116,6 +116,7 @@ async function openEdit() {
   await page.keyboard.press("Enter"); await page.waitForTimeout(2500);
   const rowText = await page.evaluate((gid) => { const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;}; const txt=(e)=>(e?(e.innerText||e.textContent||"").replace(/\s+/g," ").trim():""); const a=[...document.querySelectorAll("*")].find(e=>vis(e)&&!e.children.length&&txt(e).includes(gid)); if(!a)return ""; let n=a,row=null; for(let i=0;i<8&&n;i++){n=n.parentElement;if(!n)break;if(/销售中|已下架|审核中|发布中|已驳回/.test(txt(n))){row=n;break;}} return row?txt(row):""; }, JOB.goodsId);
   if (/新版本已驳回|审核不通过|审核驳回/.test(rowText)) throw new Error("product_rejected_version:" + rowText.slice(-260));
+  if (JOB.discoverOnly) return { found: !!rowText, rowText: rowText.slice(0, 500), goodsId: JOB.goodsId };
   const editBtn = await page.evaluate((gid) => { const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;}; const txt=(e)=>(e?(e.innerText||e.textContent||"").trim():""); const anchor=[...document.querySelectorAll("*")].find(e=>vis(e)&&!e.children.length&&txt(e).includes(gid)); if(!anchor)return null; let n=anchor,row=null; for(let i=0;i<8&&n;i++){n=n.parentElement;if(!n)break;if(/销售中|已下架/.test(txt(n))){row=n;break;}} if(!row)return null; const btn=[...row.querySelectorAll("*")].filter(e=>vis(e)&&!e.children.length&&txt(e)==="编辑")[0]; if(!btn)return null; const r=btn.getBoundingClientRect(); return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}; }, JOB.goodsId);
   if (!editBtn) throw new Error("edit_button_not_found");
   await page.mouse.click(editBtn.x, editBtn.y);
@@ -580,7 +581,8 @@ async function waitImagesReady(timeoutMs = 120000) {
 
 async function main() {
   await preflightImages();
-  await openEdit();
+  const discover = await openEdit();
+  if (JOB.discoverOnly) return { status: discover && discover.found ? "done" : "not_found", discover };
   let changed = [];
   const hasPrice = JOB.pricePercent !== undefined && JOB.pricePercent !== null && Number.isFinite(Number(JOB.pricePercent));
   const hasStock = JOB.stockSet !== undefined && JOB.stockSet !== null;

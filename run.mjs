@@ -63,7 +63,7 @@ if (!LEDGER_ROOT && saveMode === "fill") console.error("WARN ledgerRoot 未配�
 if (!shops.length) addIssue("shops_missing", "config 需要 shops");
 if (!["fill", "draft", "submit"].includes(saveMode)) addIssue("saveMode_invalid", "saveMode 只能是 fill/draft/submit");
 const hasImages = Array.isArray(images.carousel) || Array.isArray(images.detail) || Array.isArray(images.sku) || (typeof images.skuAll === "string" && images.skuAll);
-if (pricePercent === null && stockSet === null && !hasImages) addIssue("action_missing", "需要 pricePercent/stockSet 或 images.carousel/detail/skuAll");
+if (CFG.discoverOnly !== true && pricePercent === null && stockSet === null && !hasImages) addIssue("action_missing", "需要 pricePercent/stockSet 或 images.carousel/detail/skuAll");
 if (hasImages && saveMode !== "fill" && CFG.confirmSaveImages !== true) addIssue("save_images_not_confirmed", "saveMode 会保存已替换图片；如确认，设 confirmSaveImages:true");
 if ((pricePercent !== null && !Number.isFinite(pricePercent)) || (stockSet !== null && !Number.isFinite(stockSet))) addIssue("value_invalid", "pricePercent/stockSet 必须是数字");
 if (saveMode === "submit" && CFG.confirmSubmit !== true) addIssue("submit_not_confirmed", "submit 生效需显式 confirmSubmit:true；先用 fill 检查");
@@ -89,7 +89,7 @@ async function runOne(store, i) {
   const job = {
     shop: store.shop, profile: store.profile || null, goodsId,
     spaceName: CFG.spaceName,
-    cleanupSpace: CFG.cleanupSpace === true,
+    cleanupSpace: CFG.cleanupSpace === true, discoverOnly: CFG.discoverOnly === true,
     pricePercent, stockSet, saveMode, images,
     recordRoot: RECORD_ROOT,
     resultPath: path.join(RESULT_DIR, store.shop + ".json"),
