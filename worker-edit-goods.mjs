@@ -42,6 +42,10 @@ async function saveSpaceState(state) {
   try { await fs.writeFile(SPACE_STATE, JSON.stringify(state, null, 1), "utf8"); } catch (e) {}
 }
 
+async function assertNotLogin() {
+  const x = await page.evaluate(() => ({ url: location.href, body: document.body.innerText || "" }));
+  if (/login|passport|signin/i.test(x.url) || (/扫码登录|账号登录|请登录/.test(x.body) && !/商家后台|商品管理|主账号/.test(x.body))) throw new Error("login_required:" + x.url);
+}
 async function openEdit() {
   const ps = await profiles();
   const prof = ps.find((x) => String(x.name || "") === String(JOB.profile || ""));
@@ -102,6 +106,7 @@ async function openEdit() {
   await page.goto("https://mms.pinduoduo.com/goods/goods_list", { timeout: 60000 });
   await page.waitForTimeout(4500);
   const shopArea = await page.evaluate(() => { const t = document.body.innerText || ""; const i = t.indexOf("主账号"); return i >= 0 ? t.slice(Math.max(0, i - 60), i + 8) : ""; });
+  await assertNotLogin();
   if (!shopArea.includes(JOB.shop)) throw new Error("shop_mismatch:" + shopArea.slice(-40));
   // 在售中
   const tab = await page.evaluate(() => { const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;}; const txt=(e)=>(e?(e.textContent||"").trim():""); const t=[...document.querySelectorAll("*")].filter(e=>vis(e)&&!e.children.length&&/^在售中/.test(txt(e)))[0]; if(!t)return null; const r=t.getBoundingClientRect(); return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}; });

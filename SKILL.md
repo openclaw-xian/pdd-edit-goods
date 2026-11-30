@@ -204,6 +204,7 @@ md 表：规格编码 / 原库存 / 改后库存 / 原拼单价 / 改后拼单�
 
 - 一次只处理一个商品；批量 N 个链接 = 跑 N 次配置，按店铺串行。
 - 退出码：0 完成/预览；3 预检；4 needs；5 失败。
+- 登录失效返回 `failed` + `login_required:<url>`，退出码 5，不误报 `shop_mismatch`。
 
 - `images.skuAll`：用一张图统一替换全部 SKU 预览图。
 
@@ -224,7 +225,8 @@ node run-concurrent.mjs config.json
 - 管理命令：`node space.mjs list` 查看 space；`node space.mjs clean <spaceId|spaceName>` 精确清理；`node space.mjs sweep [minAgeMin]` 清扫僵尸 space。只清 `ownership=agent`。
 - 自测：`node cleanup-self-test.mjs [profile]`；不打开商品页，只验证死锁回收、临时 space 创建/清理。
 - watchdog 自测：`node watchdog-self-test.mjs`；验证父进程强杀后清理请求正确，以及 `run.done` 时不误清理。
-- 超时：`jobTimeoutSec` 生效；超时杀进程树、清理登记 space、返回 `job_timeout`。同机活锁不会按时间误删。
+- 超时：`jobTimeoutSec` 生效；超时杀进程树、清理登记 space、返回 `job_timeout`。
+- 恢复细节见 [references/concurrency-recovery.md](references/concurrency-recovery.md)。同机活锁不会按时间误删。
 - 每个 job 独立 `runId`/结果路径，失败不伪造成功。
 
 ## 多店铺约定

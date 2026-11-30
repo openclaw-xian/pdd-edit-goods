@@ -1,0 +1,15 @@
+{
+  "root": "<输出目录>",
+  "recordRoot": "<记录目录>",
+  "ledgerRoot": "<店铺运营日志>",
+  "concurrency": 2,
+  "saveMode": "fill",
+  "pricePercent": 1,
+  "jobs": [
+    {
+      "shop": "<店铺A>",
+      "profile": "<profile-A>",
+      "goodsId": "<商品ID>"
+    }
+  ]
+}
