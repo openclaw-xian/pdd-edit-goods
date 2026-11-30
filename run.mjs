@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { resolveShops } from "./stores.mjs";
+import { resolveShops, groupGoodsIdsByShop } from "./stores.mjs";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { resolveLedgerRoot, saveLedgerRoot, assertCan, recordResult, acquireLock, releaseLock } from "./product-ledger.mjs";
@@ -42,6 +42,14 @@ const images = CFG.images || {};
 let shops = (CFG.shops || []).map((s) => typeof s === "string" ? { shop: s } : s).filter((s) => s && s.shop);
 const issues = [];
 const addIssue = (code, q) => issues.push({ code, question: q });
+if (!shops.length) {
+  const ids = Array.isArray(CFG.goodsIds) && CFG.goodsIds.length ? CFG.goodsIds : (CFG.goodsId ? [CFG.goodsId] : []);
+  if (ids.length) {
+    const g = await groupGoodsIdsByShop(LEDGER_ROOT, ids);
+    if (g.unknown.length) addIssue("unknown_shop", "未建档/索引缺失：" + g.unknown.join(", ") + "；先跑 node index.mjs add --shop <店铺> --goods-id " + g.unknown.join(","));
+    else shops = [...g.byShop].flatMap(([shop, list]) => list.map((goodsId) => ({ shop, goodsId })));
+  }
+}
 const storeRes = await resolveShops(shops, { cfg: CFG, recordRoot: RECORD_ROOT });
 shops = storeRes.shops;
 for (const e of storeRes.errors) {
