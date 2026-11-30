@@ -13,6 +13,13 @@ description: 拼多多多店铺「商品编辑」：在商品编辑页批量换�
 > 默认**只操作页面、不保存**；用户检查后再显式保存草稿/提交。
 > 换图的完整图区判据、压缩要求、常见坑在 [references/images.md](references/images.md)。
 
+## 首次使用（30 秒）
+
+1. 自检：`node run.mjs --check`；也可以 `node run.mjs --check config.json`。
+2. 店铺：`shops` 可以只写店名。按 `storesConfig` → `PDD_STORES_CONFIG` → `~/.config/pdd/stores.json` → `<recordRoot|root>/_stores.json` 精确解析 profile；解析不到会列出可用 `shop → profile` 并 exit 3。
+3. 最小只读：复制 `examples/quickstart.json`，填店铺名/目录。
+4. 先只读跑一遍，确认清单后再加 `confirm*` 做写操作。
+
 ## 安全默认
 
 - 页面操作默认**不保存、不提交**；换图尤其不能自动保存。

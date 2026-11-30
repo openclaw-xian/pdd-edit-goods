@@ -1,0 +1,11 @@
+{
+  "recordRoot": "<记录目录>",
+  "ledgerRoot": "<店铺运营日志>",
+  "storesConfig": "<stores.json>",
+  "saveMode": "fill",
+  "pricePercent": 1,
+  "shops": [
+    "<店铺A>"
+  ],
+  "goodsId": "<商品ID>"
+}

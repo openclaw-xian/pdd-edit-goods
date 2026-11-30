@@ -1,5 +1,7 @@
 # pdd-edit-goods
 
+> 首次使用：先看 `examples/quickstart.json`，或跑 `node run.mjs --check`。
+
 拼多多多店铺「商品编辑」—— 编辑页换图 + 改价/库存。
 
 ## 安全
