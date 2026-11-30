@@ -27,6 +27,7 @@ try {
 }
 const shops = rows.filter((x) => x && x.shop && x.profile && x.enabled !== false).map((x) => ({ shop: String(x.shop), profile: String(x.profile) }));
 if (!shops.length) { console.error("stores_empty: " + storesPath); process.exit(3); }
+const profileByShop = new Map(shops.map((x) => [x.shop, x.profile]));
 const key = (s) => { let h = 0; for (const c of String(s || "")) h = (h * 31 + c.codePointAt(0)) >>> 0; return h.toString(36); };
 const found = [];
 const missing = [];
@@ -39,7 +40,7 @@ for (const id of ids) {
     const cfgPath = path.join(runDir, "config.json");
     await fs.writeFile(cfgPath, JSON.stringify({
       mode: "edit-goods", recordRoot: root, saveMode: "fill", discoverOnly: true,
-      shops: [{ shop: store.shop, profile: store.profile, goodsId: id }],
+      shops: [{ shop: store.shop, profile: profileByShop.get(store.shop) || store.profile, goodsId: id }],
       spaceName: "pdd-edit-goods-discover-" + key(store.profile) + "-" + Date.now().toString(36),
       cleanupSpace: true, runId,
     }, null, 1), "utf8");
@@ -48,6 +49,7 @@ for (const id of ids) {
     let report = null;
     try { report = JSON.parse(await fs.readFile(path.join(runDir, "report.json"), "utf8")); } catch {}
     const st = report && report.stores && report.stores[0];
+    if (st && st.status === "failed") { console.log(JSON.stringify({ ok:false, status:"failed", error:st.error || "store_failed" },null,1)); process.exit(5); }
     if (st && st.status === "done" && st.discover && st.discover.found) {
       hit = { goodsId: String(id), shop: store.shop, profile: store.profile, title: st.discover.rowText || null };
       break;

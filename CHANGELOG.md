@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.40 — 2026-11-30
+
+- 索引 `updateIndex` 加共享锁，避免并发丢更新。
+
 ## 0.3.39 — 2026-11-30
 
 - 新增 `discover-goods.mjs`：只读商品列表按 goodsId 反查店铺；不点编辑、不保存；未找到 exit 3。
