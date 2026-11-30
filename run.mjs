@@ -44,6 +44,10 @@ const issues = [];
 const addIssue = (code, q) => issues.push({ code, question: q });
 const storeRes = await resolveShops(shops, { cfg: CFG, recordRoot: RECORD_ROOT });
 shops = storeRes.shops;
+for (const e of storeRes.errors) {
+  const q = "storesConfig 读取失败：" + e.path + " | " + e.message;
+  if (e.explicit) addIssue("stores_config_invalid", q); else console.error("WARN " + q);
+}
 if (storeRes.unresolved.length) addIssue("stores_not_found", "未解析 profile：" + storeRes.unresolved.join(", ") + "；可用映射：" + (storeRes.mapping.map((x) => x.shop + " → " + x.profile).join("; ") || "无") + "；请配置 storesConfig 或 <recordRoot>/_stores.json");
 if (!LEDGER_ROOT && saveMode !== "fill") addIssue("ledger_root_required", "首次使用请指定运营日志目录 ledgerRoot，不要默认 C 盘");
 if (!LEDGER_ROOT && saveMode === "fill") console.error("WARN ledgerRoot 未配置（只读 fill 跳过记账）");
