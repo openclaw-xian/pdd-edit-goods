@@ -16,7 +16,7 @@ const RECORD_ROOT = String(CFG.recordRoot || path.join(process.cwd(), "pdd-edit-
 const LEDGER_ROOT = resolveLedgerRoot(CFG);
 try { if (CFG.ledgerRoot && CFG.persistLedgerRoot !== false) saveLedgerRoot(LEDGER_ROOT); } catch {}
 const EGO = String(CFG.ego || path.join(os.homedir(), ".local", "share", "ego", "active_version_dir", "ego-browser.exe")).replace(/\\/g, "/");
-const RUN_ID = "edit-goods-" + new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+const RUN_ID = String(CFG.runId || ("edit-goods-" + new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)));
 const RUN_DIR = path.join(RECORD_ROOT, "_runs", RUN_ID);
 const RESULT_DIR = path.join(RUN_DIR, "results");
 const LOG_DIR = path.join(RUN_DIR, "logs");
@@ -58,6 +58,8 @@ async function runOne(store, i) {
   const goodsId = String(store.goodsId || CFG.goodsId || "");
   const job = {
     shop: store.shop, profile: store.profile || null, goodsId,
+    spaceName: CFG.spaceName,
+    cleanupSpace: CFG.cleanupSpace === true,
     pricePercent, stockSet, saveMode, images,
     recordRoot: RECORD_ROOT,
     resultPath: path.join(RESULT_DIR, store.shop + ".json"),

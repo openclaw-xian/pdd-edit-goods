@@ -10,6 +10,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const RECORD_DIR = (JOB.recordRoot || path.join(process.cwd(), "pdd-edit-goods")).replace(/\\/g, "/").replace(/\/$/, "") + "/" + JOB.shop;
 const SPACE_STATE = String(JOB.spaceStatePath || (os.homedir() + "/.pdd-edit-goods-spaces.json")).replace(/\\/g, "/");
 let task = null, page = null;
+function spaceKey(s){let h=0;for(const c of String(s||""))h=(h*31+c.codePointAt(0))>>>0;return h.toString(36);}
+async function withProfileLock(fn){
+  const lock=path.join(os.tmpdir(),"pdd-edit-goods-space-lock-"+spaceKey(JOB.profile));
+  const deadline=Date.now()+90000;
+  for(;;){try{await fs.mkdir(lock);break;}catch(e){if(e.code!=="EEXIST")throw e;let st=null;try{st=await fs.stat(lock);}catch{}if(st&&Date.now()-st.mtimeMs>120000){await fs.rm(lock,{recursive:true,force:true});continue;}if(Date.now()>deadline)throw new Error("space_create_lock_timeout:"+JOB.profile);await sleep(400);}}
+  try{return await fn();}finally{await fs.rm(lock,{recursive:true,force:true}).catch(()=>{});}
+}
+async function ensurePage(){
+  page=(await task.pages())[0]||null;
+  if(!page)page=await task.newPage();
+  if(!page)throw new Error("space_page_create_failed");
+  await page.goto("about:blank",{timeout:15000});
+  return page;
+}
 
 async function writeResult(obj) {
   const r = { ...obj, shop: JOB.shop, goodsId: JOB.goodsId, elapsedSec: Number(((Date.now() - T0) / 1000).toFixed(1)) };
@@ -32,6 +46,17 @@ async function openEdit() {
   const ps = await profiles();
   const prof = ps.find((x) => String(x.name || "") === String(JOB.profile || ""));
   if (!prof) throw new Error("shop_not_logged_in:" + JOB.profile);
+  if (JOB.spaceName) {
+    const spaces = await listTaskSpaces();
+    const hit = spaces.find((s) => String(s.name || "") === String(JOB.spaceName) && String(s.profileName || "") === String(JOB.profile || "") && String(s.ownership) === "agent");
+    if (hit) { task = await taskSpace(hit.id); await ensurePage(); }
+    else await withProfileLock(async () => {
+      const again = await listTaskSpaces();
+      const row = again.find((s) => String(s.name || "") === String(JOB.spaceName) && String(s.profileName || "") === String(JOB.profile || "") && String(s.ownership) === "agent");
+      task = row ? await taskSpace(row.id) : await taskSpace(JOB.spaceName, { profileId: prof.id });
+      await ensurePage();
+    });
+  } else {
   const spaces = await listTaskSpaces();
   const state = await loadSpaceState();
   const key = String(JOB.profile || "");
@@ -72,6 +97,7 @@ async function openEdit() {
     await saveSpaceState(state);
     log("space_new", JSON.stringify({ id: task.id, name }));
     page = await newPageSafe();
+  }
   }
   await page.goto("https://mms.pinduoduo.com/goods/goods_list", { timeout: 60000 });
   await page.waitForTimeout(4500);
@@ -621,6 +647,6 @@ catch (e) {
 }
 finally {
   // 只填不保存：把手动控制留给用户检查
-  try { if (task && (JOB.saveMode || "fill") === "fill") await task.handOff(); else if (task) await task.finish({ keep: [] }); } catch (e) {}
+  try { if (task && JOB.cleanupSpace === true) await task.finish({ keep: [] }); else if (task && (JOB.saveMode || "fill") === "fill") await task.handOff(); else if (task) await task.finish({ keep: [] }); } catch (e) {}
 }
 console.log("WORKER_RESULT=" + JSON.stringify({ shop: JOB.shop, goodsId: JOB.goodsId, status: result && result.status, changed: result && result.changed && result.changed.length }));
