@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.33 — 2026-11-30
+
+- `saveMode:fill` 只读模式不再强制 `ledgerRoot`：缺失时 warning 并跳过记账/锁；draft/submit 仍 exit 3。`readConfig` 区分 ENOENT。主示例补 `ledgerRoot`。实测无共享账本跑 fill exit 0。
+
 ## 0.3.32 — 2026-11-30
 
 - 配置读取去 BOM；缺文件/JSON 错误改为单行提示 exit 2。补 `examples/run-concurrent.example.json` 和恢复文档链接。登录失效统一返回 `login_required`，不再误报 `shop_mismatch`；实测登出 profile 返回 `login_required:.../login/...`。

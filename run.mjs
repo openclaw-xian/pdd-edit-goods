@@ -12,7 +12,7 @@ if (!CFG_PATH) { console.error("用法: node run.mjs edit-config.json"); process
 async function readConfig(file) {
   let text;
   try { text = await fs.readFile(file, "utf8"); }
-  catch { console.error("配置文件不存在: " + file); process.exit(2); }
+  catch (e) { console.error((e && e.code === "ENOENT" ? "配置文件不存在: " : "配置读取失败: ") + file + (e && e.code !== "ENOENT" ? " | " + e.message : "")); process.exit(2); }
   text = text.replace(/^﻿/, "");
   try { return JSON.parse(text); }
   catch (e) { console.error("配置 JSON 解析失败: " + file + " | " + e.message); process.exit(2); }
@@ -36,7 +36,8 @@ const images = CFG.images || {};
 const shops = (CFG.shops || []).map((s) => typeof s === "string" ? { shop: s } : s).filter((s) => s && s.shop);
 const issues = [];
 const addIssue = (code, q) => issues.push({ code, question: q });
-if (!LEDGER_ROOT) addIssue("ledger_root_required", "首次使用请指定运营日志目录 ledgerRoot，不要默认 C 盘");
+if (!LEDGER_ROOT && saveMode !== "fill") addIssue("ledger_root_required", "首次使用请指定运营日志目录 ledgerRoot，不要默认 C 盘");
+if (!LEDGER_ROOT && saveMode === "fill") console.error("WARN ledgerRoot 未配置（只读 fill 跳过记账）");
 
 if (!shops.length) addIssue("shops_missing", "config 需要 shops");
 if (!["fill", "draft", "submit"].includes(saveMode)) addIssue("saveMode_invalid", "saveMode 只能是 fill/draft/submit");
@@ -99,7 +100,7 @@ async function recordEdit(r) {
 const done = [];
 for (let i = 0; i < shops.length; i++) {
   const goodsId = String(shops[i].goodsId || CFG.goodsId || "");
-  const lock = goodsId ? await acquireLock({ root: LEDGER_ROOT, shop: shops[i].shop, goodsId }) : null;
+  const lock = LEDGER_ROOT && goodsId ? await acquireLock({ root: LEDGER_ROOT, shop: shops[i].shop, goodsId }) : null;
   if (lock && !lock.ok) {
     const result = { status: "failed", error: "product_locked:" + goodsId };
     done.push({ shop: shops[i].shop, goodsId, result, wallSec: 0 });

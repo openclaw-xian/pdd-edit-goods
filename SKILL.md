@@ -195,6 +195,7 @@ md 表：规格编码 / 原库存 / 改后库存 / 原拼单价 / 改后拼单�
 ## 首次使用
 
 必须询问用户运营日志目录并配置 `ledgerRoot`；未配置返回 `ledger_root_required`，不默认 C 盘，不创建目录。
+- `saveMode:"fill"` 未配置 `ledgerRoot` 时只打印 warning 并跳过记账/锁；`draft` / `submit` 才返回 `ledger_root_required`。
 
 ## 共享账本配置
 
