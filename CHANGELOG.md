@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.42 — 2026-12-01
+
+- 并发文档补齐：参数表、并发产物、job_timeout/rate_limited 退出码；README 加 run-concurrent 入口；示例补 staggerMs/jobTimeoutSec。无代码逻辑变更。
+
 ## 0.3.41 — 2026-11-30
 
 - resolver 合并到 `product-ledger.mjs`，`stores.mjs` 改为 re-export；索引更新共享锁。

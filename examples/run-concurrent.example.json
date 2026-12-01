@@ -11,5 +11,7 @@
       "profile": "<profile-A>",
       "goodsId": "<商品ID>"
     }
-  ]
+  ],
+  "staggerMs": 2000,
+  "jobTimeoutSec": 220
 }
